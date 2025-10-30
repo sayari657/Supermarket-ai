@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supermarket AI Pro</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f5f5f5;
+        }
+        
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background: #1976d2;
+            color: white;
+            padding: 20px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        
+        .sidebar h2 {
+            padding: 0 20px;
+            margin-bottom: 30px;
+            font-size: 1.2rem;
+        }
+        
+        .menu-item {
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            display: flex;
+            align-items: center;
+        }
+        
+        .menu-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .menu-item.active {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .menu-item i {
+            margin-right: 10px;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            flex: 1;
+            padding: 20px;
+        }
+        
+        .header {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .stat-card h3 {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+        
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #1976d2;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .feature-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .feature-card i {
+            font-size: 3rem;
+            color: #1976d2;
+            margin-bottom: 15px;
+        }
+        
+        .feature-card h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .feature-card p {
+            color: #666;
+            margin-bottom: 15px;
+        }
+        
+        .btn {
+            background: #1976d2;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .btn:hover {
+            background: #1565c0;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .page {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .upload-area {
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            margin: 20px 0;
+            cursor: pointer;
+        }
+        
+        .upload-area:hover {
+            border-color: #1976d2;
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .table th, .table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .table th {
+            background-color: #f5f5f5;
+            font-weight: 500;
+        }
+        
+        .status-low { color: #f44336; }
+        .status-normal { color: #4caf50; }
+        .status-high { color: #ff9800; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        function App() {
+            const [currentPage, setCurrentPage] = useState('dashboard');
+            
+            const menuItems = [
+                { id: 'dashboard', name: 'Dashboard', icon: 'dashboard' },
+                { id: 'recognition', name: 'Product Recognition', icon: 'camera_alt' },
+                { id: 'planogram', name: 'Planogram Management', icon: 'map' },
+                { id: 'stock', name: 'Stock Management', icon: 'inventory' },
+                { id: 'analytics', name: 'Analytics', icon: 'analytics' },
+                { id: 'catalog', name: 'Product Catalog', icon: 'category' }
+            ];
+
+            const stats = [
+                { title: 'Total Products', value: '1,247', color: '#1976d2' },
+                { title: 'Active Rayons', value: '27', color: '#388e3c' },
+                { title: 'Low Stock Items', value: '23', color: '#f57c00' },
+                { title: 'Recognition Accuracy', value: '94.2%', color: '#7b1fa2' }
+            ];
+
+            const features = [
+                {
+                    title: 'Product Recognition',
+                    description: 'Upload images to identify products using AI',
+                    icon: 'camera_alt'
+                },
+                {
+                    title: 'Planogram Management',
+                    description: 'Create and manage store layouts',
+                    icon: 'map'
+                },
+                {
+                    title: 'Stock Management',
+                    description: 'Monitor inventory levels and alerts',
+                    icon: 'inventory'
+                },
+                {
+                    title: 'Analytics',
+                    description: 'View detailed insights and reports',
+                    icon: 'analytics'
+                }
+            ];
+
+            const stockData = [
+                { name: 'Coca-Cola Classic', category: 'Beverages', stock: 5, status: 'low' },
+                { name: 'Lays Classic Chips', category: 'Snacks', stock: 45, status: 'normal' },
+                { name: 'Milk 1L', category: 'Dairy', stock: 2, status: 'low' },
+                { name: 'Bread White', category: 'Bakery', stock: 120, status: 'high' }
+            ];
+
+            const getStatusClass = (status) => {
+                return `status-${status}`;
+            };
+
+            const getStatusText = (status) => {
+                return status.charAt(0).toUpperCase() + status.slice(1);
+            };
+
+            return (
+                <div className="app">
+                    <div className="sidebar">
+                        <h2>Supermarket AI Pro</h2>
+                        {menuItems.map(item => (
+                            <div
+                                key={item.id}
+                                className={`menu-item ${currentPage === item.id ? 'active' : ''}`}
+                                onClick={() => setCurrentPage(item.id)}
+                            >
+                                <i className="material-icons">{item.icon}</i>
+                                {item.name}
+                            </div>
+                        ))}
+                    </div>
+                    
+                    <div className="main-content">
+                        <div className="header">
+                            <h1>AI-Powered Supermarket Management</h1>
+                            <p>Welcome to your intelligent supermarket management system</p>
+                        </div>
+
+                        {currentPage === 'dashboard' && (
+                            <div>
+                                <div className="stats-grid">
+                                    {stats.map((stat, index) => (
+                                        <div key={index} className="stat-card">
+                                            <h3>{stat.title}</h3>
+                                            <div className="value" style={{color: stat.color}}>
+                                                {stat.value}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                                
+                                <h2 style={{marginBottom: '20px'}}>Quick Actions</h2>
+                                <div className="features-grid">
+                                    {features.map((feature, index) => (
+                                        <div key={index} className="feature-card">
+                                            <i className="material-icons">{feature.icon}</i>
+                                            <h3>{feature.title}</h3>
+                                            <p>{feature.description}</p>
+                                            <button 
+                                                className="btn"
+                                                onClick={() => setCurrentPage(feature.title.toLowerCase().replace(' ', ''))}
+                                            >
+                                                Open
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {currentPage === 'recognition' && (
+                            <div className="page">
+                                <h2>Product Recognition</h2>
+                                <p>Upload images to identify products using AI-powered computer vision based on your 27 rayons</p>
+                                
+                                <div style={{background: '#e8f5e8', padding: '20px', borderRadius: '8px', marginBottom: '20px'}}>
+                                    <h3 style={{color: '#2e7d32', marginBottom: '10px'}}>How it works:</h3>
+                                    <ul style={{margin: 0, paddingLeft: '20px'}}>
+                                        <li>Upload an image of products on your store shelves</li>
+                                        <li>Our AI model will analyze the image and identify products</li>
+                                        <li>Products will be matched against your 27 rayons (R01-R27)</li>
+                                        <li>Results will show recognized products with their rayon categories</li>
+                                    </ul>
+                                </div>
+                                
+                                <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '20px'}}>
+                                    <div>
+                                        <h3>Upload Image</h3>
+                                        <div 
+                                            class="upload-area" 
+                                            id="uploadArea"
+                                            style="border: 2px dashed #1976d2; border-radius: 8px; padding: 40px; text-align: center; cursor: pointer; transition: all 0.3s;"
+                                            onmouseover="this.style.borderColor='#1565c0'; this.style.backgroundColor='#f5f5f5'"
+                                            onmouseout="this.style.borderColor='#1976d2'; this.style.backgroundColor='transparent'"
+                                            onclick="document.getElementById('imageInput').click()"
+                                        >
+                                            <i class="material-icons" style="font-size: 3rem; color: #1976d2; margin-bottom: 10px;">
+                                                cloud_upload
+                                            </i>
+                                            <p style="margin: 10px 0; font-size: 1.1rem;">Click to upload an image</p>
+                                            <p style="color: #666; font-size: 0.9rem;">Supports: JPG, PNG, JPEG (Max 10MB)</p>
+                                            <button type="button" onclick="document.getElementById('imageInput').click()" style="background: #4caf50; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; margin-top: 10px;">
+                                                📁 Choose File
+                                            </button>
+                                            <input 
+                                                type="file" 
+                                                id="imageInput" 
+                                                accept="image/*" 
+                                                style="display: none;"
+                                                onchange="handleImageUpload(event)"
+                                            />
+                                        </div>
+                                        
+                                        <div id="imagePreview" style={{marginTop: '20px', textAlign: 'center', display: 'none'}}>
+                                            <img id="previewImg" style={{maxWidth: '100%', maxHeight: '300px', borderRadius: '8px', boxShadow: '0 2px 8px rgba(0,0,0,0.1)'}} />
+                                            <div style={{marginTop: '10px'}}>
+                                                <button className="btn" onclick="recognizeProducts()" style={{marginRight: '10px'}}>
+                                                    <i className="material-icons" style={{fontSize: '1rem', marginRight: '5px'}}>search</i>
+                                                    Recognize Products
+                                                </button>
+                                                <button className="btn" onclick="clearImage()" style={{background: '#666'}}>
+                                                    <i className="material-icons" style={{fontSize: '1rem', marginRight: '5px'}}>clear</i>
+                                                    Clear
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div>
+                                        <h3>Recognition Results</h3>
+                                        <div id="recognitionResults" style={{background: '#f9f9f9', padding: '20px', borderRadius: '8px', minHeight: '200px', border: '1px solid #ddd'}}>
+                                            <div style={{textAlign: 'center', color: '#666', padding: '40px 0'}}>
+                                                <i className="material-icons" style={{fontSize: '3rem', color: '#ccc', marginBottom: '10px'}}>image_search</i>
+                                                <p>Upload an image to see recognition results</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div style={{background: '#f0f8ff', padding: '20px', borderRadius: '8px', marginTop: '20px'}}>
+                                    <h3 style={{color: '#1976d2', marginBottom: '15px'}}>Supported Product Categories</h3>
+                                    <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px'}}>
+                                        <div style={{padding: '8px', background: 'white', borderRadius: '4px', fontSize: '0.9rem'}}>R01 - Aliments en conserve</div>
+                                        <div style={{padding: '8px', background: 'white', borderRadius: '4px', fontSize: '0.9rem'}}>R02 - Yaourt</div>
+                                        <div style={{padding: '8px', background: 'white', borderRadius: '4px', fontSize: '0.9rem'}}>R03 - Chocolat</div>
+                                        <div style={{padding: '8px', background: 'white', borderRadius: '4px', fontSize: '0.9rem'}}>R04 - Plats préparés</div>
+                                        <div style={{padding: '8px', background: 'white', borderRadius: '4px', fontSize: '0.9rem'}}>R05 - Riz</div>
+                                        <div style={{padding: '8px', background: 'white', borderRadius: '4px', fontSize: '0.9rem'}}>R06 - Pâtes</div>
+                                        <div style={{padding: '8px', background: 'white', borderRadius: '4px', fontSize: '0.9rem'}}>R07 - Café/Thé</div>
+                                        <div style={{padding: '8px', background: 'white', borderRadius: '4px', fontSize: '0.9rem'}}>R08 - Biscuit/Gâteaux</div>
+                                        <div style={{padding: '8px', background: 'white', borderRadius: '4px', fontSize: '0.9rem'}}>R09 - Zone avicole</div>
+                                        <div style={{padding: '8px', background: 'white', borderRadius: '4px', fontSize: '0.9rem'}}>R10 - Produits d'entretien</div>
+                                        <div style={{padding: '8px', background: 'white', borderRadius: '4px', fontSize: '0.9rem'}}>R11 - Eau</div>
+                                        <div style={{padding: '8px', background: 'white', borderRadius: '4px', fontSize: '0.9rem'}}>R12 - Farine</div>
+                                        <div style={{padding: '8px', background: 'white', borderRadius: '4px', fontSize: '0.9rem'}}>R13 - Soins humains</div>
+                                        <div style={{padding: '8px', background: 'white', borderRadius: '4px', fontSize: '0.9rem'}}>R14 - Huile</div>
+                                        <div style={{padding: '8px', background: 'white', borderRadius: '4px', fontSize: '0.9rem'}}>R15 - Pâtisserie</div>
+                                        <div style={{padding: '8px', background: 'white', borderRadius: '4px', fontSize: '0.9rem'}}>R16 - Épicerie sèche</div>
+                                        <div style={{padding: '8px', background: 'white', borderRadius: '4px', fontSize: '0.9rem'}}>R17 - Confiserie</div>
+                                        <div style={{padding: '8px', background: 'white', borderRadius: '4px', fontSize: '0.9rem'}}>R18 - Produits laitiers</div>
+                                        <div style={{padding: '8px', background: 'white', borderRadius: '4px', fontSize: '0.9rem'}}>R19 - Céréales</div>
+                                        <div style={{padding: '8px', background: 'white', borderRadius: '4px', fontSize: '0.9rem'}}>R20 - Confiture</div>
+                                        <div style={{padding: '8px', background: 'white', borderRadius: '4px', fontSize: '0.9rem'}}>R21 - Jus</div>
+                                        <div style={{padding: '8px', background: 'white', borderRadius: '4px', fontSize: '0.9rem'}}>R22 - Thon</div>
+                                        <div style={{padding: '8px', background: 'white', borderRadius: '4px', fontSize: '0.9rem'}}>R23 - Boisson</div>
+                                        <div style={{padding: '8px', background: 'white', borderRadius: '4px', fontSize: '0.9rem'}}>R24 - Ménage</div>
+                                        <div style={{padding: '8px', background: 'white', borderRadius: '4px', fontSize: '0.9rem'}}>R25 - Fraidoux president</div>
+                                        <div style={{padding: '8px', background: 'white', borderRadius: '4px', fontSize: '0.9rem'}}>R26 - Surgelés</div>
+                                        <div style={{padding: '8px', background: 'white', borderRadius: '4px', fontSize: '0.9rem'}}>R27 - Chips</div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {currentPage === 'planogram' && (
+                            <div className="page">
+                                <h2>Planogram Management</h2>
+                                <div style={{background: '#e3f2fd', padding: '20px', borderRadius: '8px', marginBottom: '20px'}}>
+                                    <h3 style={{color: '#1976d2', marginBottom: '10px'}}>What is Planogram Management?</h3>
+                                    <p style={{marginBottom: '10px'}}>
+                                        <strong>Planogram Management</strong> is the strategic organization and visual layout of products within a store. 
+                                        It involves creating optimal product placement to maximize sales, improve customer experience, and ensure efficient inventory management.
+                                    </p>
+                                    <p style={{marginBottom: '10px'}}>
+                                        <strong>Rayons</strong> are the different sections or departments in a supermarket (like "Fruits & Vegetables", "Dairy Products", etc.). 
+                                        Each rayon contains products from the same category and is strategically positioned in the store.
+                                    </p>
+                                    <p>
+                                        This system helps you manage <strong>27 different product categories</strong> with their respective product counts, 
+                                        allowing you to optimize store layout and track inventory across all sections.
+                                    </p>
+                                </div>
+                                
+                                <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px'}}>
+                                    <h3>All Rayons (27 Categories)</h3>
+                                    <button className="btn">Add New Rayon</button>
+                                </div>
+                                
+                                <div className="features-grid">
+                                    <div className="feature-card">
+                                        <i className="material-icons">inventory_2</i>
+                                        <h3>R01 - Aliments en conserve</h3>
+                                        <p><strong>5 products</strong></p>
+                                        <p style={{color: '#666', fontSize: '0.8rem'}}>Abida, Harissa, Sicam harissa, Sticap, Tomates concentrees</p>
+                                    </div>
+                                    <div className="feature-card">
+                                        <i className="material-icons">local_drink</i>
+                                        <h3>R02 - Yaourt</h3>
+                                        <p><strong>6 products</strong></p>
+                                        <p style={{color: '#666', fontSize: '0.8rem'}}>Activia yaourt, Delice yaourt, Natilait yaourt, Vitalait yaourt, blendy, yab yaouart</p>
+                                    </div>
+                                    <div className="feature-card">
+                                        <i className="material-icons">cookie</i>
+                                        <h3>R03 - Chocolat</h3>
+                                        <p><strong>19 products</strong></p>
+                                        <p style={{color: '#666', fontSize: '0.8rem'}}>Aero, Bounty, Chocoyo, Coeur dor, Dairy milk, Kinder, Kit_kat, Kitkat, MILKA biscuit, MM, Mars, Milky way, Snikers, Twix, Wafers chocolate, maltesers, milka, milkybar, smarties</p>
+                                    </div>
+                                    <div className="feature-card">
+                                        <i className="material-icons">restaurant_menu</i>
+                                        <h3>R04 - Plats préparés</h3>
+                                        <p><strong>5 products</strong></p>
+                                        <p style={{color: '#666', fontSize: '0.8rem'}}>Batbout, Fricasse, brik danouni, homsia, malsouka</p>
+                                    </div>
+                                    <div className="feature-card">
+                                        <i className="material-icons">grain</i>
+                                        <h3>R05 - Riz</h3>
+                                        <p><strong>2 products</strong></p>
+                                        <p style={{color: '#666', fontSize: '0.8rem'}}>Bens Original, RIZ LONG GRAIN</p>
+                                    </div>
+                                    <div className="feature-card">
+                                        <i className="material-icons">ramen_dining</i>
+                                        <h3>R06 - Pâtes</h3>
+                                        <p><strong>28 products</strong></p>
+                                        <p style={{color: '#666', fontSize: '0.8rem'}}>Bio lasagne, Cannelloni, Lepi-dor lasagne, Pate dalice, Randa Felle 1, Randa Felle 2, Randa coude 1, Randa lasagne, Randa pappion 1, Randa plume courte, Randa spaghettie 2, Fusilli, Sanebel, Spaghetti, Taliatelle, Warda, indomi, lepi dor, lepi dor dell 3, lepi dor fell 1, lepi dor spaghetti, panzani, pate lustucru, randa, warda fell 1, warda fell 2, warda lasagne, warda pappion 1</p>
+                                    </div>
+                                    <div className="feature-card">
+                                        <i className="material-icons">local_cafe</i>
+                                        <h3>R07 - Café/Thé</h3>
+                                        <p><strong>3 products</strong></p>
+                                        <p style={{color: '#666', fontSize: '0.8rem'}}>Bondin cafe, Delice cafe, golden cofe</p>
+                                    </div>
+                                    <div className="feature-card">
+                                        <i className="material-icons">cake</i>
+                                        <h3>R08 - Biscuit/Gâteaux</h3>
+                                        <p><strong>19 products</strong></p>
+                                        <p style={{color: '#666', fontSize: '0.8rem'}}>Cake Marbre, Cake chocolat, Gaucho, Gaufy, Gofd or, Major, Moulain dor cake, OXO, Prince, TCM, Tarti frais delice, Tresor, biscuit, chocoline, craks, croustina, mrbig, nero, reese</p>
+                                    </div>
+                                    <div className="feature-card">
+                                        <i className="material-icons">egg</i>
+                                        <h3>R09 - Zone avicole</h3>
+                                        <p><strong>2 products</strong></p>
+                                        <p style={{color: '#666', fontSize: '0.8rem'}}>Chahiya, Oeuf</p>
+                                    </div>
+                                    <div className="feature-card">
+                                        <i className="material-icons">cleaning_services</i>
+                                        <h3>R10 - Produits d'entretien</h3>
+                                        <p><strong>5 products</strong></p>
+                                        <p style={{color: '#666', fontSize: '0.8rem'}}>Clear, Dixan, Nadhif, Souplesse, Syoss</p>
+                                    </div>
+                                    <div className="feature-card">
+                                        <i className="material-icons">water_drop</i>
+                                        <h3>R11 - Eau</h3>
+                                        <p><strong>4 products</strong></p>
+                                        <p style={{color: '#666', fontSize: '0.8rem'}}>Cristaline, Primaqua, Safia, dima</p>
+                                    </div>
+                                    <div className="feature-card">
+                                        <i className="material-icons">grain</i>
+                                        <h3>R12 - Farine</h3>
+                                        <p><strong>3 products</strong></p>
+                                        <p style={{color: '#666', fontSize: '0.8rem'}}>Diari Farine, Randa Farine, Semoule</p>
+                                    </div>
+                                    <div className="feature-card">
+                                        <i className="material-icons">face</i>
+                                        <h3>R13 - Soins humains</h3>
+                                        <p><strong>6 products</strong></p>
+                                        <p style={{color: '#666', fontSize: '0.8rem'}}>Douceur, Head shoulders, Malizia, Ultra doux, Velour, Zahi</p>
+                                    </div>
+                                    <div className="feature-card">
+                                        <i className="material-icons">oil_barrel</i>
+                                        <h3>R14 - Huile</h3>
+                                        <p><strong>11 products</strong></p>
+                                        <p style={{color: '#666', fontSize: '0.8rem'}}>Elbehi, Jadida, cristal, huile EL Behi, huile Nejma, huile de Mais, huile de Mais EL Behi, huile de chef, huile de cristal, huile de jadida, soja</p>
+                                    </div>
+                                    <div className="feature-card">
+                                        <i className="material-icons">bakery_dining</i>
+                                        <h3>R15 - Pâtisserie</h3>
+                                        <p><strong>2 products</strong></p>
+                                        <p style={{color: '#666', fontSize: '0.8rem'}}>Fannena, Vanoise</p>
+                                    </div>
+                                    <div className="feature-card">
+                                        <i className="material-icons">spice</i>
+                                        <h3>R16 - Épicerie sèche</h3>
+                                        <p><strong>2 products</strong></p>
+                                        <p style={{color: '#666', fontSize: '0.8rem'}}>Flamant, salt shake</p>
+                                    </div>
+                                    <div className="feature-card">
+                                        <i className="material-icons">candy</i>
+                                        <h3>R17 - Confiserie</h3>
+                                        <p><strong>5 products</strong></p>
+                                        <p style={{color: '#666', fontSize: '0.8rem'}}>Fruit Gums, PAPILLON HALVA, Said, mentos, naoura halva</p>
+                                    </div>
+                                    <div className="feature-card">
+                                        <i className="material-icons">local_drink</i>
+                                        <h3>R18 - Produits laitiers</h3>
+                                        <p><strong>8 products</strong></p>
+                                        <p style={{color: '#666', fontSize: '0.8rem'}}>Goldina, Kaiser Ricotta, Nestle, Omnia lait, President, dunup, fromy ricotta, nassiha</p>
+                                    </div>
+                                    <div className="feature-card">
+                                        <i className="material-icons">grain</i>
+                                        <h3>R19 - Céréales</h3>
+                                        <p><strong>2 products</strong></p>
+                                        <p style={{color: '#666', fontSize: '0.8rem'}}>Grain dor, Oppa</p>
+                                    </div>
+                                    <div className="feature-card">
+                                        <i className="material-icons">jam</i>
+                                        <h3>R20 - Confiture</h3>
+                                        <p><strong>3 products</strong></p>
+                                        <p style={{color: '#666', fontSize: '0.8rem'}}>Omnia Confiture, Sicam confiture abricot, Sicam confiture fraise</p>
+                                    </div>
+                                    <div className="feature-card">
+                                        <i className="material-icons">local_drink</i>
+                                        <h3>R21 - Jus</h3>
+                                        <p><strong>1 product</strong></p>
+                                        <p style={{color: '#666', fontSize: '0.8rem'}}>Delio</p>
+                                    </div>
+                                    <div className="feature-card">
+                                        <i className="material-icons">restaurant</i>
+                                        <h3>R22 - Thon</h3>
+                                        <p><strong>4 products</strong></p>
+                                        <p style={{color: '#666', fontSize: '0.8rem'}}>Thon oceano, thon, thon el behi, thon manar</p>
+                                    </div>
+                                    <div className="feature-card">
+                                        <i className="material-icons">local_drink</i>
+                                        <h3>R23 - Boisson</h3>
+                                        <p><strong>17 products</strong></p>
+                                        <p style={{color: '#666', fontSize: '0.8rem'}}>boisson Apla, boisson Boga, boisson CocaCola, boisson Fanta, boisson Orange, boisson apple, boisson lime, boisson punch, boisson rawaa, boisson schweeps, boisson tropico, boisson viva, jus mangue delice, jus oh, jus peche delice, jus poire delice, jus tropico</p>
+                                    </div>
+                                    <div className="feature-card">
+                                        <i className="material-icons">cleaning_services</i>
+                                        <h3>R24 - Ménage</h3>
+                                        <p><strong>3 products</strong></p>
+                                        <p style={{color: '#666', fontSize: '0.8rem'}}>IVI, Lilas, judy</p>
+                                    </div>
+                                    <div className="feature-card">
+                                        <i className="material-icons">ice_cream</i>
+                                        <h3>R25 - Fraidoux president</h3>
+                                        <p><strong>1 product</strong></p>
+                                        <p style={{color: '#666', fontSize: '0.8rem'}}>fraidoux president</p>
+                                    </div>
+                                    <div className="feature-card">
+                                        <i className="material-icons">ac_unit</i>
+                                        <h3>R26 - Surgelés</h3>
+                                        <p><strong>1 product</strong></p>
+                                        <p style={{color: '#666', fontSize: '0.8rem'}}>french fries</p>
+                                    </div>
+                                    <div className="feature-card">
+                                        <i className="material-icons">cookie</i>
+                                        <h3>R27 - Chips</h3>
+                                        <p><strong>2 products</strong></p>
+                                        <p style={{color: '#666', fontSize: '0.8rem'}}>quavers, walkers</p>
+                                    </div>
+                                </div>
+                                
+                                <div style={{background: '#f5f5f5', padding: '20px', borderRadius: '8px', marginTop: '20px'}}>
+                                    <h3 style={{marginBottom: '15px'}}>Summary Statistics</h3>
+                                    <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '15px'}}>
+                                        <div style={{textAlign: 'center'}}>
+                                            <div style={{fontSize: '1.5rem', fontWeight: 'bold', color: '#1976d2'}}>27</div>
+                                            <div style={{color: '#666'}}>Total Rayons</div>
+                                        </div>
+                                        <div style={{textAlign: 'center'}}>
+                                            <div style={{fontSize: '1.5rem', fontWeight: 'bold', color: '#388e3c'}}>200</div>
+                                            <div style={{color: '#666'}}>Total Products</div>
+                                        </div>
+                                        <div style={{textAlign: 'center'}}>
+                                            <div style={{fontSize: '1.5rem', fontWeight: 'bold', color: '#f57c00'}}>7.4</div>
+                                            <div style={{color: '#666'}}>Avg Products/Rayon</div>
+                                        </div>
+                                        <div style={{textAlign: 'center'}}>
+                                            <div style={{fontSize: '1.5rem', fontWeight: 'bold', color: '#7b1fa2'}}>28</div>
+                                            <div style={{color: '#666'}}>Largest Rayon (R06 - Pâtes)</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {currentPage === 'stock' && (
+                            <div className="page">
+                                <h2>Stock Management</h2>
+                                <p>Monitor inventory levels and manage stock alerts</p>
+                                
+                                <div className="stats-grid" style={{marginBottom: '30px'}}>
+                                    <div className="stat-card">
+                                        <h3>Low Stock Items</h3>
+                                        <div className="value" style={{color: '#f44336'}}>2</div>
+                                    </div>
+                                    <div className="stat-card">
+                                        <h3>Normal Stock</h3>
+                                        <div className="value" style={{color: '#4caf50'}}>1</div>
+                                    </div>
+                                    <div className="stat-card">
+                                        <h3>Overstocked</h3>
+                                        <div className="value" style={{color: '#ff9800'}}>1</div>
+                                    </div>
+                                    <div className="stat-card">
+                                        <h3>Total Products</h3>
+                                        <div className="value">4</div>
+                                    </div>
+                                </div>
+                                
+                                <table className="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Product</th>
+                                            <th>Category</th>
+                                            <th>Current Stock</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {stockData.map((item, index) => (
+                                            <tr key={index}>
+                                                <td>{item.name}</td>
+                                                <td>{item.category}</td>
+                                                <td>{item.stock}</td>
+                                                <td className={getStatusClass(item.status)}>
+                                                    {getStatusText(item.status)}
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
+
+                        {currentPage === 'analytics' && (
+                            <div className="page">
+                                <h2>Analytics Dashboard</h2>
+                                <p>Comprehensive insights and performance metrics</p>
+                                
+                                <div className="stats-grid">
+                                    <div className="stat-card">
+                                        <h3>Total Revenue</h3>
+                                        <div className="value">$45,230</div>
+                                        <p style={{color: '#4caf50', fontSize: '0.9rem'}}>+12.5% from last month</p>
+                                    </div>
+                                    <div className="stat-card">
+                                        <h3>Products Sold</h3>
+                                        <div className="value">1,247</div>
+                                        <p style={{color: '#4caf50', fontSize: '0.9rem'}}>+8.2% from last month</p>
+                                    </div>
+                                    <div className="stat-card">
+                                        <h3>Recognition Accuracy</h3>
+                                        <div className="value">94.2%</div>
+                                        <p style={{color: '#4caf50', fontSize: '0.9rem'}}>+2.1% from last month</p>
+                                    </div>
+                                    <div className="stat-card">
+                                        <h3>Active Rayons</h3>
+                                        <div className="value">27</div>
+                                        <p style={{color: '#666', fontSize: '0.9rem'}}>All operational</p>
+                                    </div>
+                                </div>
+                                
+                                <div style={{background: '#f5f5f5', padding: '20px', borderRadius: '8px', marginTop: '20px', textAlign: 'center'}}>
+                                    <h3>Charts and Visualizations</h3>
+                                    <p>Advanced analytics charts would be displayed here</p>
+                                    <p style={{color: '#666', fontSize: '0.9rem'}}>
+                                        Sales trends, category performance, stock status, and more
+                                    </p>
+                                </div>
+                            </div>
+                        )}
+
+                        {currentPage === 'catalog' && (
+                            <div className="page">
+                                <h2>Product Catalog</h2>
+                                <p>Manage your product inventory and information</p>
+                                
+                                <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px'}}>
+                                    <div style={{display: 'flex', gap: '10px'}}>
+                                        <input 
+                                            type="text" 
+                                            placeholder="Search products..." 
+                                            style={{padding: '10px', border: '1px solid #ddd', borderRadius: '4px', width: '300px'}}
+                                        />
+                                        <select style={{padding: '10px', border: '1px solid #ddd', borderRadius: '4px'}}>
+                                            <option>All Categories</option>
+                                            <option>Beverages</option>
+                                            <option>Snacks</option>
+                                            <option>Dairy</option>
+                                        </select>
+                                    </div>
+                                    <button className="btn">Add Product</button>
+                                </div>
+                                
+                                <div className="features-grid">
+                                    <div className="feature-card">
+                                        <i className="material-icons">local_drink</i>
+                                        <h3>Coca-Cola Classic</h3>
+                                        <p>Beverages • $1.99</p>
+                                        <p style={{color: '#666', fontSize: '0.9rem'}}>Stock: 45 units</p>
+                                    </div>
+                                    <div className="feature-card">
+                                        <i className="material-icons">restaurant</i>
+                                        <h3>Lays Classic Chips</h3>
+                                        <p>Snacks • $2.49</p>
+                                        <p style={{color: '#666', fontSize: '0.9rem'}}>Stock: 67 units</p>
+                                    </div>
+                                    <div className="feature-card">
+                                        <i className="material-icons">local_drink</i>
+                                        <h3>Milk 1L</h3>
+                                        <p>Dairy • $3.99</p>
+                                        <p style={{color: '#666', fontSize: '0.9rem'}}>Stock: 23 units</p>
+                                    </div>
+                                    <div className="feature-card">
+                                        <i className="material-icons">bakery_dining</i>
+                                        <h3>Bread White</h3>
+                                        <p>Bakery • $2.99</p>
+                                        <p style={{color: '#666', fontSize: '0.9rem'}}>Stock: 12 units</p>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+
+    <script>
+        // Product recognition data based on your 27 rayons
+        const productDatabase = {
+            "R01": { name: "aliments en conserve", products: ["Abida", "Harissa", "Sicam harissa", "Sticap", "Tomates concentrees"] },
+            "R02": { name: "yaourt", products: ["Activia yaourt", "Delice yaourt", "Natilait yaourt", "Vitalait yaourt", "blendy", "yab yaouart"] },
+            "R03": { name: "chocolat", products: ["Aero", "Bounty", "Chocoyo", "Coeur dor", "Dairy milk", "Kinder", "Kit_kat", "Kitkat", "MILKA biscuit", "MM", "Mars", "Milky way", "Snikers", "Twix", "Wafers chocolate", "maltesers", "milka", "milkybar", "smarties"] },
+            "R04": { name: "Plats préparés", products: ["Batbout", "Fricasse", "brik danouni", "homsia", "malsouka"] },
+            "R05": { name: "Riz", products: ["Bens Original", "RIZ LONG GRAIN"] },
+            "R06": { name: "pâtes", products: ["Bio lasagne", "Cannelloni", "Lepi-dor lasagne", "Pate dalice", "Randa Felle 1", "Randa Felle 2", "Randa coude 1", "Randa lasagne", "Randa pappion 1", "Randa plume courte", "Randa spaghettie 2", "Fusilli", "Sanebel", "Spaghetti", "Taliatelle", "Warda", "indomi", "lepi dor", "lepi dor dell 3", "lepi dor fell 1", "lepi dor spaghetti", "panzani", "pate lustucru", "randa", "warda fell 1", "warda fell 2", "warda lasagne", "warda pappion 1"] },
+            "R07": { name: "café/thé", products: ["Bondin cafe", "Delice cafe", "golden cofe"] },
+            "R08": { name: "biscuit/gâteaux", products: ["Cake Marbre", "Cake chocolat", "Gaucho", "Gaufy", "Gofd or", "Major", "Moulain dor cake", "OXO", "Prince", "TCM", "Tarti frais delice", "Tresor", "biscuit", "chocoline", "craks", "croustina", "mrbig", "nero", "reese"] },
+            "R09": { name: "zone avicole", products: ["Chahiya", "Oeuf"] },
+            "R10": { name: "produits d'entretien", products: ["Clear", "Dixan", "Nadhif", "Souplesse", "Syoss"] },
+            "R11": { name: "eau", products: ["Cristaline", "Primaqua", "Safia", "dima"] },
+            "R12": { name: "farine", products: ["Diari Farine", "Randa Farine", "Semoule"] },
+            "R13": { name: "Soins humains", products: ["Douceur", "Head shoulders", "Malizia", "Ultra doux", "Velour", "Zahi"] },
+            "R14": { name: "huile", products: ["Elbehi", "Jadida", "cristal", "huile EL Behi", "huile Nejma", "huile de Mais", "huile de Mais EL Behi", "huile de chef", "huile de cristal", "huile de jadida", "soja"] },
+            "R15": { name: "Pâtisserie", products: ["Fannena", "Vanoise"] },
+            "R16": { name: "Épicerie sèche", products: ["Flamant", "salt shake"] },
+            "R17": { name: "Confiserie", products: ["Fruit Gums", "PAPILLON HALVA", "Said", "mentos", "naoura halva"] },
+            "R18": { name: "Produits laitiers", products: ["Goldina", "Kaiser Ricotta", "Nestle", "Omnia lait", "President", "dunup", "fromy ricotta", "nassiha"] },
+            "R19": { name: "Céréales", products: ["Grain dor", "Oppa"] },
+            "R20": { name: "confiture", products: ["Omnia Confiture", "Sicam confiture abricot", "Sicam confiture fraise"] },
+            "R21": { name: "jus", products: ["Delio"] },
+            "R22": { name: "thon", products: ["Thon oceano", "thon", "thon el behi", "thon manar"] },
+            "R23": { name: "boisson", products: ["boisson Apla", "boisson Boga", "boisson CocaCola", "boisson Fanta", "boisson Orange", "boisson apple", "boisson lime", "boisson punch", "boisson rawaa", "boisson schweeps", "boisson tropico", "boisson viva", "jus mangue delice", "jus oh", "jus peche delice", "jus poire delice", "jus tropico"] },
+            "R24": { name: "ménage", products: ["IVI", "Lilas", "judy"] },
+            "R25": { name: "fraidoux president", products: ["fraidoux president"] },
+            "R26": { name: "Surgelés", products: ["french fries"] },
+            "R27": { name: "Chips", products: ["quavers", "walkers"] }
+        };
+
+        let uploadedImage = null;
+
+        // Handle image upload
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                // Validate file size (10MB max)
+                if (file.size > 10 * 1024 * 1024) {
+                    alert('File size too large. Please select an image smaller than 10MB.');
+                    return;
+                }
+
+                // Validate file type
+                if (!file.type.startsWith('image/')) {
+                    alert('Please select a valid image file (JPG, PNG, JPEG).');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    uploadedImage = e.target.result;
+                    document.getElementById('previewImg').src = e.target.result;
+                    document.getElementById('imagePreview').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Clear uploaded image
+        function clearImage() {
+            uploadedImage = null;
+            document.getElementById('imageInput').value = '';
+            document.getElementById('imagePreview').style.display = 'none';
+            document.getElementById('recognitionResults').innerHTML = `
+                <div style="text-align: center; color: #666; padding: 40px 0;">
+                    <i class="material-icons" style="font-size: 3rem; color: #ccc; margin-bottom: 10px;">image_search</i>
+                    <p>Upload an image to see recognition results</p>
+                </div>
+            `;
+        }
+
+        // Simulate product recognition (replace with actual AI model integration)
+        function recognizeProducts() {
+            if (!uploadedImage) {
+                alert('Please upload an image first.');
+                return;
+            }
+
+            // Show loading state
+            document.getElementById('recognitionResults').innerHTML = `
+                <div style="text-align: center; color: #1976d2; padding: 40px 0;">
+                    <i class="material-icons" style="font-size: 3rem; color: #1976d2; margin-bottom: 10px; animation: spin 1s linear infinite;">autorenew</i>
+                    <p>Analyzing image...</p>
+                    <p style="font-size: 0.9rem; color: #666;">This may take a few seconds</p>
+                </div>
+            `;
+
+            // Simulate AI processing delay
+            setTimeout(() => {
+                // Simulate recognition results based on your product database
+                const simulatedResults = simulateRecognition();
+                displayResults(simulatedResults);
+            }, 2000);
+        }
+
+        // Simulate AI recognition results
+        function simulateRecognition() {
+            // This simulates what your AI model would return
+            // In reality, this would call your backend API with the uploaded image
+            const allProducts = [];
+            Object.keys(productDatabase).forEach(rayonId => {
+                allProducts.push(...productDatabase[rayonId].products);
+            });
+
+            // Simulate finding 3-7 random products
+            const numProducts = Math.floor(Math.random() * 5) + 3;
+            const recognizedProducts = [];
+            
+            for (let i = 0; i < numProducts; i++) {
+                const randomProduct = allProducts[Math.floor(Math.random() * allProducts.length)];
+                const rayonId = findRayonForProduct(randomProduct);
+                const confidence = (Math.random() * 0.3 + 0.7).toFixed(2); // 70-100% confidence
+                
+                recognizedProducts.push({
+                    name: randomProduct,
+                    rayonId: rayonId,
+                    rayonName: productDatabase[rayonId].name,
+                    confidence: confidence,
+                    boundingBox: {
+                        x: Math.random() * 0.7,
+                        y: Math.random() * 0.7,
+                        width: Math.random() * 0.2 + 0.1,
+                        height: Math.random() * 0.2 + 0.1
+                    }
+                });
+            }
+
+            return recognizedProducts;
+        }
+
+        // Find which rayon a product belongs to
+        function findRayonForProduct(productName) {
+            for (const [rayonId, data] of Object.entries(productDatabase)) {
+                if (data.products.includes(productName)) {
+                    return rayonId;
+                }
+            }
+            return "R01"; // Default fallback
+        }
+
+        // Display recognition results
+        function displayResults(results) {
+            const resultsContainer = document.getElementById('recognitionResults');
+            
+            if (results.length === 0) {
+                resultsContainer.innerHTML = `
+                    <div style="text-align: center; color: #f57c00; padding: 40px 0;">
+                        <i class="material-icons" style="font-size: 3rem; color: #f57c00; margin-bottom: 10px;">warning</i>
+                        <p>No products recognized in this image</p>
+                        <p style="font-size: 0.9rem; color: #666;">Try uploading a clearer image with visible products</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `
+                <div style="margin-bottom: 15px;">
+                    <h4 style="color: #1976d2; margin-bottom: 10px;">
+                        <i class="material-icons" style="font-size: 1.2rem; margin-right: 5px;">check_circle</i>
+                        Recognized Products (${results.length})
+                    </h4>
+                </div>
+            `;
+
+            results.forEach((product, index) => {
+                const confidenceColor = product.confidence > 0.9 ? '#4caf50' : product.confidence > 0.8 ? '#ff9800' : '#f44336';
+                
+                html += `
+                    <div style="background: white; border: 1px solid #ddd; border-radius: 8px; padding: 15px; margin-bottom: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <h5 style="margin: 0; color: #333;">${product.name}</h5>
+                            <span style="background: ${confidenceColor}; color: white; padding: 4px 8px; border-radius: 12px; font-size: 0.8rem; font-weight: bold;">
+                                ${(product.confidence * 100).toFixed(0)}%
+                            </span>
+                        </div>
+                        <div style="color: #666; font-size: 0.9rem;">
+                            <i class="material-icons" style="font-size: 1rem; margin-right: 5px;">category</i>
+                            ${product.rayonId} - ${product.rayonName}
+                        </div>
+                        <div style="margin-top: 8px; padding: 8px; background: #f5f5f5; border-radius: 4px; font-size: 0.8rem; color: #666;">
+                            <i class="material-icons" style="font-size: 1rem; margin-right: 5px;">location_on</i>
+                            Position: (${(product.boundingBox.x * 100).toFixed(0)}%, ${(product.boundingBox.y * 100).toFixed(0)}%)
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `
+                <div style="margin-top: 20px; padding: 15px; background: #e8f5e8; border-radius: 8px; border-left: 4px solid #4caf50;">
+                    <h5 style="margin: 0 0 10px 0; color: #2e7d32;">
+                        <i class="material-icons" style="font-size: 1.2rem; margin-right: 5px;">analytics</i>
+                        Recognition Summary
+                    </h5>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; font-size: 0.9rem;">
+                        <div style="text-align: center;">
+                            <div style="font-weight: bold; color: #1976d2;">${results.length}</div>
+                            <div style="color: #666;">Products Found</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-weight: bold; color: #4caf50;">${(results.reduce((sum, p) => sum + parseFloat(p.confidence), 0) / results.length * 100).toFixed(1)}%</div>
+                            <div style="color: #666;">Avg Confidence</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-weight: bold; color: #ff9800;">${new Set(results.map(p => p.rayonId)).size}</div>
+                            <div style="color: #666;">Rayons Detected</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            resultsContainer.innerHTML = html;
+        }
+
+        // Add backup click handler to upload area
+        document.addEventListener('DOMContentLoaded', function() {
+            const uploadArea = document.getElementById('uploadArea');
+            const imageInput = document.getElementById('imageInput');
+            
+            if (uploadArea && imageInput) {
+                uploadArea.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    imageInput.click();
+                });
+            }
+        });
+
+        // Add CSS animation for loading spinner
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes spin {
+                0% { transform: rotate(0deg); }
+                100% { transform: rotate(360deg); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

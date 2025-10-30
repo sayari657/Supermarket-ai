@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supermarket AI Pro - Unified Dashboard</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .status-bar {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            color: white;
+            text-align: center;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+
+        .status-online { background: #4CAF50; }
+        .status-offline { background: #f44336; }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .feature-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .feature-description {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .feature-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .feature-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .quick-actions {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .quick-actions h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .action-button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .action-button:hover {
+            background: #45a049;
+            transform: scale(1.05);
+        }
+
+        .action-button.secondary {
+            background: #2196F3;
+        }
+
+        .action-button.secondary:hover {
+            background: #1976D2;
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛒 Supermarket AI Pro</h1>
+            <p>Intelligent Product Recognition & Management System</p>
+        </div>
+
+        <div class="status-bar">
+            <div id="apiStatus">
+                <span class="status-indicator status-offline"></span>
+                <span>Checking API status...</span>
+            </div>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card" onclick="openRecognition()">
+                <div class="feature-icon">🔍</div>
+                <div class="feature-title">Product Recognition</div>
+                <div class="feature-description">
+                    Upload images and automatically detect products using YOLO AI model with bounding box visualization.
+                </div>
+                <button class="feature-button">Open Recognition</button>
+            </div>
+
+            <div class="feature-card" onclick="openPlanogram()">
+                <div class="feature-icon">📊</div>
+                <div class="feature-title">Planogram Management</div>
+                <div class="feature-description">
+                    Manage store layout and product rayons. View all 27 categories with product counts and organization.
+                </div>
+                <button class="feature-button">Open Planogram</button>
+            </div>
+
+            <div class="feature-card" onclick="openStock()">
+                <div class="feature-icon">📦</div>
+                <div class="feature-title">Stock Management</div>
+                <div class="feature-description">
+                    Track inventory levels, manage stock movements, and monitor product availability across all rayons.
+                </div>
+                <button class="feature-button">Open Stock</button>
+            </div>
+
+            <div class="feature-card" onclick="openAnalytics()">
+                <div class="feature-icon">📈</div>
+                <div class="feature-title">Analytics Dashboard</div>
+                <div class="feature-description">
+                    View comprehensive analytics, sales data, and performance metrics for your supermarket operations.
+                </div>
+                <button class="feature-button">Open Analytics</button>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <h2>Quick Actions</h2>
+            <div class="action-buttons">
+                <button class="action-button" onclick="startServer()">🚀 Start API Server</button>
+                <button class="action-button secondary" onclick="testAPI()">🧪 Test API</button>
+                <button class="action-button secondary" onclick="openRecognition()">📸 Upload Image</button>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Supermarket AI Pro v1.0 | Powered by YOLO & OpenCV</p>
+        </div>
+    </div>
+
+    <script>
+        // Check API status on page load
+        async function checkAPIStatus() {
+            try {
+                const response = await fetch('http://localhost:8000/api/health/');
+                if (response.ok) {
+                    document.getElementById('apiStatus').innerHTML = 
+                        '<span class="status-indicator status-online"></span><span>API Server Online - Ready for detection</span>';
+                } else {
+                    throw new Error('API not responding');
+                }
+            } catch (error) {
+                document.getElementById('apiStatus').innerHTML = 
+                    '<span class="status-indicator status-offline"></span><span>API Server Offline - Click "Start API Server" to begin</span>';
+            }
+        }
+
+        // Open recognition page
+        function openRecognition() {
+            window.open('simple-recognition.html', '_blank');
+        }
+
+        // Open planogram page
+        function openPlanogram() {
+            window.open('index.html#planogram', '_blank');
+        }
+
+        // Open stock management
+        function openStock() {
+            window.open('index.html#stock', '_blank');
+        }
+
+        // Open analytics
+        function openAnalytics() {
+            window.open('index.html#analytics', '_blank');
+        }
+
+        // Start server
+        function startServer() {
+            alert('To start the API server, run: start-unified.bat\n\nOr manually run: python unified-server.py');
+        }
+
+        // Test API
+        async function testAPI() {
+            try {
+                const response = await fetch('http://localhost:8000/api/recognize-products-yolo/');
+                const data = await response.json();
+                alert(`API Test Result:\n\nStatus: ${data.success ? 'SUCCESS' : 'FAILED'}\nMessage: ${data.message}\nModel Loaded: ${data.model_loaded ? 'YES' : 'NO'}`);
+            } catch (error) {
+                alert(`API Test Failed:\n\nError: ${error.message}\n\nMake sure the server is running!`);
+            }
+        }
+
+        // Check status on page load
+        checkAPIStatus();
+        
+        // Check status every 10 seconds
+        setInterval(checkAPIStatus, 10000);
+    </script>
+</body>
+</html>

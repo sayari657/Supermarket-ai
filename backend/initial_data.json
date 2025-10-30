@@ -1,0 +1,272 @@
+[
+  {
+    "model": "products.rayon",
+    "pk": 1,
+    "fields": {
+      "code": "R01",
+      "name": "Fruits & Légumes",
+      "description": "Fruits et légumes frais",
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.rayon",
+    "pk": 2,
+    "fields": {
+      "code": "R02",
+      "name": "Viandes & Charcuterie",
+      "description": "Viandes et charcuterie",
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.rayon",
+    "pk": 3,
+    "fields": {
+      "code": "R03",
+      "name": "Poissons & Fruits de mer",
+      "description": "Poissons et fruits de mer",
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.rayon",
+    "pk": 4,
+    "fields": {
+      "code": "R04",
+      "name": "Boulangerie & Pâtisserie",
+      "description": "Pain et pâtisseries",
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.rayon",
+    "pk": 5,
+    "fields": {
+      "code": "R05",
+      "name": "Produits laitiers",
+      "description": "Lait, fromages, yaourts",
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.rayon",
+    "pk": 6,
+    "fields": {
+      "code": "R06",
+      "name": "Pâtes & Riz",
+      "description": "Pâtes, riz, céréales",
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.rayon",
+    "pk": 7,
+    "fields": {
+      "code": "R07",
+      "name": "Conserves",
+      "description": "Conserves et bocaux",
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.rayon",
+    "pk": 8,
+    "fields": {
+      "code": "R08",
+      "name": "Boissons",
+      "description": "Boissons non alcoolisées",
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.rayon",
+    "pk": 9,
+    "fields": {
+      "code": "R09",
+      "name": "Épicerie salée",
+      "description": "Épicerie salée et condiments",
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.rayon",
+    "pk": 10,
+    "fields": {
+      "code": "R10",
+      "name": "Épicerie sucrée",
+      "description": "Sucreries et confiseries",
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.rayon",
+    "pk": 11,
+    "fields": {
+      "code": "R11",
+      "name": "Hygiène & Beauté",
+      "description": "Produits d'hygiène et beauté",
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.rayon",
+    "pk": 12,
+    "fields": {
+      "code": "R12",
+      "name": "Entretien",
+      "description": "Produits d'entretien ménager",
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.rayon",
+    "pk": 13,
+    "fields": {
+      "code": "R13",
+      "name": "Bébé & Enfant",
+      "description": "Produits pour bébés et enfants",
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.rayon",
+    "pk": 14,
+    "fields": {
+      "code": "R14",
+      "name": "Santé & Pharmacie",
+      "description": "Produits de santé et pharmacie",
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.rayon",
+    "pk": 15,
+    "fields": {
+      "code": "R15",
+      "name": "Textile",
+      "description": "Vêtements et textiles",
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.rayon",
+    "pk": 16,
+    "fields": {
+      "code": "R16",
+      "name": "Chaussures",
+      "description": "Chaussures et accessoires",
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.rayon",
+    "pk": 17,
+    "fields": {
+      "code": "R17",
+      "name": "Maison & Déco",
+      "description": "Décoration et objets de maison",
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.rayon",
+    "pk": 18,
+    "fields": {
+      "code": "R18",
+      "name": "Jardin & Bricolage",
+      "description": "Jardinage et bricolage",
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.rayon",
+    "pk": 19,
+    "fields": {
+      "code": "R19",
+      "name": "Auto & Moto",
+      "description": "Accessoires auto et moto",
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.rayon",
+    "pk": 20,
+    "fields": {
+      "code": "R20",
+      "name": "Sport & Loisirs",
+      "description": "Articles de sport et loisirs",
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.rayon",
+    "pk": 21,
+    "fields": {
+      "code": "R21",
+      "name": "Livres & Papeterie",
+      "description": "Livres et fournitures de bureau",
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.rayon",
+    "pk": 22,
+    "fields": {
+      "code": "R22",
+      "name": "Jouets & Jeux",
+      "description": "Jouets et jeux pour enfants",
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.rayon",
+    "pk": 23,
+    "fields": {
+      "code": "R23",
+      "name": "Électronique",
+      "description": "Appareils électroniques",
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.rayon",
+    "pk": 24,
+    "fields": {
+      "code": "R24",
+      "name": "Téléphonie",
+      "description": "Téléphones et accessoires",
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.rayon",
+    "pk": 25,
+    "fields": {
+      "code": "R25",
+      "name": "Informatique",
+      "description": "Ordinateurs et accessoires",
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.rayon",
+    "pk": 26,
+    "fields": {
+      "code": "R26",
+      "name": "Électroménager",
+      "description": "Appareils électroménagers",
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.rayon",
+    "pk": 27,
+    "fields": {
+      "code": "R27",
+      "name": "Autres",
+      "description": "Autres produits",
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  }
+]
